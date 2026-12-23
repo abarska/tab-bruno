@@ -45,13 +45,13 @@ Per repository (only `tab-bruno`):
 - Q: Is the App tab selectable? A: No, out of scope. Source: BA task.
 
 ## Traceability
-- S6/AC-1: request-default-tab / Requirement: unset preference keeps current behaviour; tasks to be added by Fast-forward
-- S6/AC-2: request-default-tab / Requirement: configured tab applies to new tabs; tasks to be added by Fast-forward
-- S6/AC-3: request-default-tab / Requirement: selectors are independent per request type; tasks to be added by Fast-forward
-- S6/AC-4: request-default-tab / Requirement: open tabs keep their selection; tasks to be added by Fast-forward
-- S6/AC-5: request-default-tab / Requirement: explicit navigation takes priority; tasks to be added by Fast-forward
-- S6/AC-6: request-default-tab / Requirement: preference persists and applies after restart; tasks to be added by Fast-forward
-- S6/AC-7: request-default-tab / Requirement: invalid stored value falls back to Automatic; tasks to be added by Fast-forward
+- S6/AC-1: request-default-tab / Requirement: unset preference keeps current behaviour; tasks 2.1, 2.2, 3.4, 5.1
+- S6/AC-2: request-default-tab / Requirement: configured tab applies to new tabs; tasks 3.2, 3.3, 4.1, 4.2, 6.1
+- S6/AC-3: request-default-tab / Requirement: selectors are independent per request type; tasks 2.1, 2.2, 3.1, 5.1, 5.2
+- S6/AC-4: request-default-tab / Requirement: open tabs keep their selection; tasks 3.3, 3.5
+- S6/AC-5: request-default-tab / Requirement: explicit navigation takes priority; tasks 3.2, 3.3, 4.2
+- S6/AC-6: request-default-tab / Requirement: preference persists and applies after restart; tasks 1.1, 1.2, 3.4, 3.5, 4.1
+- S6/AC-7: request-default-tab / Requirement: invalid stored value falls back to Automatic; tasks 1.1, 1.2, 2.1, 2.2
 
 ## Test Scope
 In this flow: unit tests of the shared default helper for each request type and for unknown values (S6/AC-1, S6/AC-3, S6/AC-7); unit tests of `addTab` with and without `requestPaneTab`, including preview replacement (S6/AC-2, S6/AC-4, S6/AC-5 at the state level); unit test of the restore path with no saved selection (S6/AC-6 at the state level); unit test of the `requestPane` schema normalisation in bruno-electron (S6/AC-7). Runner: Jest per package (`npm test --workspace=packages/<name>`), extended in `tabs.spec.js`, `tabs-restore.spec.js` and `utils/collections/index.spec.js`.
