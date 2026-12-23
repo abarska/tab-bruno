@@ -118,7 +118,7 @@ jobs:
           shard: ${{ matrix.shard }}/${{ matrix.shardTotal }}
 
       - name: Upload blob report
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: blob-report-windows-${{ matrix.shard }}
@@ -150,7 +150,7 @@ jobs:
         run: npx playwright merge-reports --config=playwright.merge.config.ts ./all-blob-reports
 
       - name: Upload merged Playwright report
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-windows
           path: playwright-report/
