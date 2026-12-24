@@ -22,4 +22,4 @@
 - [x] 5.2 Unit test for the four selectors: each lists only its own tabs plus Automatic and writes its own key - paths: packages/bruno-app/src/components/Preferences/General/index.spec.js - covers: S6/AC-3
 
 ## 6. tab-bruno: documentation (track: main)
-- [ ] 6.1 User documentation of the Default request tab setting on the Preferences page, and the changelog entry - paths: packages/bruno-docs/ (the Preferences page), CHANGELOG.md - covers: S6/AC-2
+- [x] 6.1 User documentation of the Default request tab setting on the Preferences page, and the changelog entry - paths: packages/bruno-docs/ (the Preferences page), CHANGELOG.md - covers: S6/AC-2

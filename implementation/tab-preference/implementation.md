@@ -1,38 +1,32 @@
-Status: blocked
-Pass: 1
+Status: implemented
+Pass: 2
 Round: 1
-Progress: 10/11 tasks complete
+Progress: 11/11 tasks complete
 
-- 1.1: done - tab-bruno - {code commit}
-- 1.2: done - tab-bruno - {code commit}
-- 2.1: done - tab-bruno - {code commit}
-- 2.2: done - tab-bruno - {code commit}
-- 3.1: done - tab-bruno - {code commit}
-- 3.2: done - tab-bruno - {code commit}
-- 3.3: done - tab-bruno - {code commit}
-- 3.4: done - tab-bruno - {code commit}
-- 3.5: done - tab-bruno - {code commit}
-- 4.1: done - tab-bruno - {code commit}
-- 4.2: done - tab-bruno - {code commit}
-- 5.1: done - tab-bruno - {code commit}
-- 5.2: done - tab-bruno - {code commit}
-- 6.1: not done - tab-bruno - decision needed (see ## Blocked)
+- 1.1: done - tab-bruno - 14e62c149
+- 1.2: done - tab-bruno - 14e62c149
+- 2.1: done - tab-bruno - 14e62c149
+- 2.2: done - tab-bruno - 14e62c149
+- 3.1: done - tab-bruno - 14e62c149
+- 3.2: done - tab-bruno - 14e62c149
+- 3.3: done - tab-bruno - 14e62c149
+- 3.4: done - tab-bruno - 14e62c149
+- 3.5: done - tab-bruno - 14e62c149
+- 4.1: done - tab-bruno - 14e62c149
+- 4.2: done - tab-bruno - 14e62c149
+- 5.1: done - tab-bruno - 14e62c149
+- 5.2: done - tab-bruno - 14e62c149
+- 6.1: done - tab-bruno - 192dbe3a6 (docs/preferences-default-request-tab.md, CHANGELOG.md; option B of the task comment decision)
 
 Check: none
 
-Tests run (bruno-electron, `npx jest --runInBand src/store`): 69 passed.
-Tests run (bruno-app, `npx jest --runInBand`, per spec file): utils/collections/index.spec.js, slices/tabs.spec.js, slices/tabs-restore.spec.js, utils/snapshot, slices/app.spec.js, components/GlobalSearchModal, components/Preferences/General/index.spec.js: all passing.
+Tests run in pass 1 (bruno-electron `npx jest --runInBand src/store`: 69 passed; bruno-app per spec file for utils/collections, tabs, tabs-restore, snapshot, app, Preferences General: all passing). Pass 2 adds docs and a changelog only: no code or test change, so no test run; lint is not run for markdown.
 Node 24 from /workdir/tools/node24. The full bruno-app build was not run.
 
 ## Artifact notes
-- tasks.md 6.1 paths: packages/bruno-docs/ and CHANGELOG.md do not exist in this repository. -> no user docs page or changelog target exists here. detail
+- tasks.md 6.1 paths: packages/bruno-docs/ does not exist in this repository. -> docs written under docs/ and CHANGELOG.md created at the root, per option B. detail
 - tasks.md 3.4 names getDefaultRequestPaneTabForType: the code has getRestoredRequestPaneTab in utils/snapshot/index.js. -> built as the shared rule. detail
 - tasks.md 4.1 names setPreferences: the load path is the main:load-preferences listener in providers/App/useIpcEvents.js; the save path is savePreferences in slices/app.js. -> both dispatch setDefaultRequestPaneTabs. detail
 
-## Blocked
-Task 6.1 (user documentation and changelog): the target paths do not exist in this repository.
-Question: where should the Default request tab documentation go?
-- A (recommended): add a short section in a new docs page under docs/ in this repository; create no CHANGELOG.md. Reason: the only in-repo docs are contributor docs, so this keeps the text reviewable with the story.
-- B: also create CHANGELOG.md with the entry. It is a new file no release process reads yet.
-- C: leave the user documentation to the separate documentation site and drop 6.1 from this story.
-Reply on the task with A, B or C.
+## Resolved
+- Task 6.1 (docs location): answered by the task comment "Proceed with option B" (2026-12-24T08:10:49Z).
