@@ -26,6 +26,7 @@ import Button from 'ui/Button';
 
 const NewRequest = ({ collectionUid, item, isEphemeral, onClose }) => {
   const dispatch = useDispatch();
+  const requestPane = useSelector((state) => state.app.preferences?.requestPane);
   const inputRef = useRef();
 
   const storedTheme = useTheme();
@@ -202,7 +203,7 @@ const NewRequest = ({ collectionUid, item, isEphemeral, onClose }) => {
               addTab({
                 uid: uid,
                 collectionUid: collectionUid,
-                requestPaneTab: getDefaultRequestPaneTab({ type: values.requestType })
+                requestPaneTab: getDefaultRequestPaneTab({ type: values.requestType }, requestPane)
               })
             );
             onClose();

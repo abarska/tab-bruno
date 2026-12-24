@@ -1,4 +1,4 @@
-import { findItemInCollection, findItemInCollectionByPathname } from 'utils/collections';
+import { findItemInCollection, findItemInCollectionByPathname, resolveDefaultRequestPaneTab } from 'utils/collections';
 import path, { normalizePath } from 'utils/common/path';
 import { uuid } from 'utils/common';
 
@@ -435,20 +435,12 @@ const getAccessor = (tab) => {
   return 'pathname';
 };
 
-const getDefaultRequestPaneTabForType = (type) => {
+const getRestoredRequestPaneTab = (type, requestPane) => {
   if (type === 'folder-settings') {
     return 'headers';
   }
 
-  if (type === 'grpc-request' || type === 'ws-request') {
-    return 'body';
-  }
-
-  if (type === 'graphql-request') {
-    return 'query';
-  }
-
-  return 'params';
+  return resolveDefaultRequestPaneTab(type, null, requestPane) || 'params';
 };
 
 export const serializeTab = (tab, collection) => {
@@ -662,7 +654,7 @@ const resolveResponseExampleTabState = ({ item, pathname, exampleName, exampleIn
   };
 };
 
-export const deserializeTab = (snapshotTab, collection) => {
+export const deserializeTab = (snapshotTab, collection, requestPane = null) => {
   const { accessor, pathname, exampleName, exampleIndex, exampleUid } = snapshotTab;
   const type = normalizeTabType(snapshotTab.type);
   const restoredRequestPaneTab = typeof snapshotTab.request?.tab === 'string' ? snapshotTab.request.tab : null;
@@ -716,7 +708,7 @@ export const deserializeTab = (snapshotTab, collection) => {
     preview: !snapshotTab.permanent,
     name: snapshotTab.name || null,
     pathname: pathname || null,
-    requestPaneTab: restoredRequestPaneTab || getDefaultRequestPaneTabForType(type),
+    requestPaneTab: restoredRequestPaneTab || getRestoredRequestPaneTab(type, requestPane),
     requestPaneWidth: snapshotTab.request?.width || null,
     requestPaneHeight: snapshotTab.request?.height || null,
     responsePaneTab: snapshotTab.response?.tab || 'response',
@@ -737,7 +729,7 @@ export const deserializeTab = (snapshotTab, collection) => {
     const resolvedType = (item && isRequestTab(item.type)) ? item.type : type;
     tab.type = resolvedType;
     if (!restoredRequestPaneTab) {
-      tab.requestPaneTab = getDefaultRequestPaneTabForType(resolvedType);
+      tab.requestPaneTab = getRestoredRequestPaneTab(resolvedType, requestPane);
     }
     tab.uid = item?.uid || pathname;
     if (type === 'folder-settings') {
@@ -829,7 +821,7 @@ export const hydrateTabs = async (collections, dispatch, restoreTabs, snapshotLo
   );
 };
 
-export const getActiveTabFromSnapshot = async (collectionPathname, collection, snapshotLookups = null, workspacePathname = null) => {
+export const getActiveTabFromSnapshot = async (collectionPathname, collection, snapshotLookups = null, workspacePathname = null, requestPane = null) => {
   const { ipcRenderer } = window;
 
   const tabsSnapshot = sanitizeSnapshotTabs(
@@ -874,5 +866,5 @@ export const getActiveTabFromSnapshot = async (collectionPathname, collection, s
 
   if (!snapshotTab) return null;
 
-  return deserializeTab(snapshotTab, collection);
+  return deserializeTab(snapshotTab, collection, requestPane);
 };

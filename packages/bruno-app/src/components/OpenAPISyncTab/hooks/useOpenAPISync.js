@@ -103,7 +103,7 @@ const useOpenAPISync = (collection) => {
       dispatch(addTab({
         uid: itemUid,
         collectionUid: collection.uid,
-        requestPaneTab: item ? getDefaultRequestPaneTab(item) : undefined,
+        requestPaneTab: item ? getDefaultRequestPaneTab(item, store.getState().app.preferences?.requestPane) : undefined,
         type: item?.type ?? 'request'
       }));
     }

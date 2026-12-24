@@ -12,7 +12,8 @@ import {
 import { isMockServerLogListening } from 'utils/mock-server/mock-server-log-subscription';
 import { mockServerFileEvent, mockServerFileDeletedEvent } from 'utils/mock-server/mock-server-instances';
 import {
-  addTab
+  addTab,
+  setDefaultRequestPaneTabs
 } from 'providers/ReduxStore/slices/tabs';
 import {
   brunoConfigUpdateEvent,
@@ -356,6 +357,7 @@ const useIpcEvents = () => {
 
     const removePreferencesUpdatesListener = ipcRenderer.on('main:load-preferences', (val) => {
       dispatch(updatePreferences(val));
+      dispatch(setDefaultRequestPaneTabs(val.requestPane));
     });
 
     const removeCookieUpdateListener = ipcRenderer.on('main:cookies-update', (val) => {

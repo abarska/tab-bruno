@@ -1,0 +1,40 @@
+schema: spec-driven
+
+context: |
+  Project: Bruno, an API client. Monorepo with npm workspaces under packages/* (root package.json).
+  Node 24 (.nvmrc). Electron desktop app plus web build.
+  Preferences: defaults and Yup schema in packages/bruno-electron/src/store/preferences.js (preferences.json); UI in packages/bruno-app/src/components/Preferences.
+  Request tabs: Redux slice packages/bruno-app/src/providers/ReduxStore/slices/tabs.js (addTab, restoreTabs, updateRequestPaneTab); defaults for the request pane tab in packages/bruno-app/src/utils/collections/index.js (getDefaultRequestPaneTab) and packages/bruno-app/src/utils/snapshot/index.js.
+  Tests: Jest per package (npm test --workspace=packages/<name>); Playwright e2e under e2e/ (not run by the story flow).
+  Traceability ids: an acceptance criterion is named {AC prefix}/{analyst id}, for example S6/AC-1, in scenario names, task lines and test names; ids written before this rule stay as they are.
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

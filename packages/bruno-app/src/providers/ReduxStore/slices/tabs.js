@@ -3,6 +3,7 @@ import filter from 'lodash/filter';
 import find from 'lodash/find';
 import last from 'lodash/last';
 import { uuid } from 'utils/common';
+import { resolveDefaultRequestPaneTab } from 'utils/collections';
 import { isActiveTab as checkIsActiveTab, deserializeTab } from 'utils/snapshot';
 import { API_SPEC_TAB_TYPE, isApiSpecTabForPathname } from 'utils/api-specs';
 import { normalizeMockTabType } from 'utils/mock-server/mock-tab-type';
@@ -22,7 +23,8 @@ const initialState = {
   tabs: [],
   activeTabUid: null,
   recentlyClosedTabs: [], // LIFO stack of closed tabs, grouped by collection
-  sidebarRevealRequest: null
+  sidebarRevealRequest: null,
+  defaultRequestPaneTabs: { http: null, graphql: null, grpc: null, ws: null }
 };
 
 const findMockServerTab = (tabs, mockServerUid) => find(tabs, (tab) => (
@@ -134,13 +136,7 @@ export const tabsSlice = createSlice({
         }
       }
 
-      // Determine the default requestPaneTab based on request type
-      let defaultRequestPaneTab = 'params';
-      if (type === 'grpc-request' || type === 'ws-request') {
-        defaultRequestPaneTab = 'body';
-      } else if (type === 'graphql-request') {
-        defaultRequestPaneTab = 'query';
-      }
+      const defaultRequestPaneTab = resolveDefaultRequestPaneTab(type, null, state.defaultRequestPaneTabs) || 'params';
 
       const lastTab = state.tabs[state.tabs.length - 1];
       if (state.tabs.length > 0 && lastTab.preview && lastTab.collectionUid === collectionUid) {
@@ -220,6 +216,9 @@ export const tabsSlice = createSlice({
         ...(openInEditMode ? { openInEditMode: true } : {})
       });
       state.activeTabUid = uid;
+    },
+    setDefaultRequestPaneTabs: (state, action) => {
+      state.defaultRequestPaneTabs = action.payload;
     },
     focusTab: (state, action) => {
       const { uid } = action.payload;
@@ -624,7 +623,7 @@ export const tabsSlice = createSlice({
           return;
         }
 
-        const tab = deserializeTab(snapshotTab, collection);
+        const tab = deserializeTab(snapshotTab, collection, state.defaultRequestPaneTabs);
 
         ensureTabUid(tab);
 
@@ -691,6 +690,7 @@ export const tabsSlice = createSlice({
 
 export const {
   addTab,
+  setDefaultRequestPaneTabs,
   focusTab,
   clearActiveTab,
   switchTab,

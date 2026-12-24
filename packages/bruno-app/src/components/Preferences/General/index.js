@@ -22,6 +22,64 @@ const HTTP_VERSION_OPTIONS = [
   { id: HttpVersionMode.Http2, label: 'HTTP/2' }
 ];
 
+const REQUEST_PANE_PREFERENCE_TYPES = [
+  {
+    key: 'http',
+    label: 'HTTP',
+    tabs: [
+      { key: 'params', label: 'Params' },
+      { key: 'body', label: 'Body' },
+      { key: 'headers', label: 'Headers' },
+      { key: 'auth', label: 'Auth' },
+      { key: 'vars', label: 'Vars' },
+      { key: 'script', label: 'Script' },
+      { key: 'assert', label: 'Assert' },
+      { key: 'tests', label: 'Tests' },
+      { key: 'docs', label: 'Docs' },
+      { key: 'settings', label: 'Settings' }
+    ]
+  },
+  {
+    key: 'graphql',
+    label: 'GraphQL',
+    tabs: [
+      { key: 'query', label: 'Query' },
+      { key: 'headers', label: 'Headers' },
+      { key: 'auth', label: 'Auth' },
+      { key: 'vars', label: 'Vars' },
+      { key: 'script', label: 'Script' },
+      { key: 'assert', label: 'Assert' },
+      { key: 'tests', label: 'Tests' },
+      { key: 'docs', label: 'Docs' },
+      { key: 'settings', label: 'Settings' }
+    ]
+  },
+  {
+    key: 'grpc',
+    label: 'gRPC',
+    tabs: [
+      { key: 'body', label: 'Body' },
+      { key: 'headers', label: 'Headers' },
+      { key: 'auth', label: 'Auth' },
+      { key: 'script', label: 'Script' },
+      { key: 'docs', label: 'Docs' }
+    ]
+  },
+  {
+    key: 'ws',
+    label: 'WebSocket',
+    tabs: [
+      { key: 'body', label: 'Body' },
+      { key: 'headers', label: 'Headers' },
+      { key: 'auth', label: 'Auth' },
+      { key: 'settings', label: 'Settings' },
+      { key: 'docs', label: 'Docs' }
+    ]
+  }
+];
+
+const AUTOMATIC_REQUEST_PANE_OPTION_ID = '';
+
 const General = () => {
   const preferences = useSelector((state) => state.app.preferences);
   const maxPreviewSizeMB = useSelector((state) => state.app.preferences.response.maxPreviewSizeMB);
@@ -103,6 +161,12 @@ const General = () => {
         useSystemBrowser: get(preferences, 'request.oauth2.useSystemBrowser', false)
       },
       defaultLocation: get(preferences, 'general.defaultLocation', ''),
+      requestPane: {
+        http: get(preferences, 'requestPane.http', null),
+        graphql: get(preferences, 'requestPane.graphql', null),
+        grpc: get(preferences, 'requestPane.grpc', null),
+        ws: get(preferences, 'requestPane.ws', null)
+      },
       response: {
         maxPreviewSizeMB
       }
@@ -147,6 +211,7 @@ const General = () => {
         general: {
           defaultLocation: newPreferences.defaultLocation
         },
+        requestPane: newPreferences.requestPane,
         response: {
           maxPreviewSizeMB: newPreferences.response.maxPreviewSizeMB ?? preferences.response.maxPreviewSizeMB
         }
@@ -413,6 +478,46 @@ const General = () => {
               value={formik.values.response.maxPreviewSizeMB}
             />
           </SettingsField>
+        </SettingsGroup>
+        <SettingsGroup
+          title="Default Request Tab"
+          description="The tab a request opens on when it has no saved choice. Automatic keeps the tab chosen by the request's type."
+        >
+          {REQUEST_PANE_PREFERENCE_TYPES.map((requestType) => (
+            <SettingsField
+              key={requestType.key}
+              label={`${requestType.label} requests`}
+              htmlFor={`requestPane-${requestType.key}`}
+            >
+              <MenuDropdown
+                items={[
+                  { id: AUTOMATIC_REQUEST_PANE_OPTION_ID, label: 'Automatic', onClick: () => formik.setFieldValue(`requestPane.${requestType.key}`, null) },
+                  ...requestType.tabs.map((tab) => ({
+                    id: tab.key,
+                    label: tab.label,
+                    onClick: () => formik.setFieldValue(`requestPane.${requestType.key}`, tab.key)
+                  }))
+                ]}
+                selectedItemId={formik.values.requestPane[requestType.key] || AUTOMATIC_REQUEST_PANE_OPTION_ID}
+                placement="bottom-start"
+                appendTo={() => document.body}
+                popperOptions={{ strategy: 'fixed' }}
+                sameWidth
+              >
+                <button
+                  type="button"
+                  className="http-version-trigger textbox"
+                  data-testid={`general-default-request-tab-${requestType.key}`}
+                  id={`requestPane-${requestType.key}`}
+                >
+                  <span>
+                    {requestType.tabs.find((tab) => tab.key === formik.values.requestPane[requestType.key])?.label || 'Automatic'}
+                  </span>
+                  <IconChevronDown className="caret" size={16} strokeWidth={1.5} />
+                </button>
+              </MenuDropdown>
+            </SettingsField>
+          ))}
         </SettingsGroup>
         <SettingsGroup
           title="Default Location"

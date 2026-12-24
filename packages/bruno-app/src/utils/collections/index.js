@@ -1230,11 +1230,30 @@ export const hasExampleChanges = (_item, exampleUid) => {
   return !isEqual(originalExample, draftExample);
 };
 
-export const getDefaultRequestPaneTab = (item) => {
-  if (item.type === 'http-request') {
+const REQUEST_PANE_TABS_BY_TYPE = {
+  'http-request': ['params', 'body', 'headers', 'auth', 'vars', 'script', 'assert', 'tests', 'docs', 'settings'],
+  'graphql-request': ['query', 'headers', 'auth', 'vars', 'script', 'assert', 'tests', 'docs', 'settings'],
+  'grpc-request': ['body', 'headers', 'auth', 'script', 'docs'],
+  'ws-request': ['body', 'headers', 'auth', 'settings', 'docs']
+};
+
+const REQUEST_PANE_PREFERENCE_KEY_BY_TYPE = {
+  'http-request': 'http',
+  'graphql-request': 'graphql',
+  'grpc-request': 'grpc',
+  'ws-request': 'ws'
+};
+
+export const resolveDefaultRequestPaneTab = (type, item, requestPane) => {
+  const preferred = requestPane?.[REQUEST_PANE_PREFERENCE_KEY_BY_TYPE[type]];
+  if (preferred && REQUEST_PANE_TABS_BY_TYPE[type]?.includes(preferred)) {
+    return preferred;
+  }
+
+  if (type === 'http-request') {
     // If no params are enabled and body mode is set, default to 'body' tab
     // This provides better UX for POST/PUT requests with a body
-    const request = item.draft?.request || item.request;
+    const request = item?.draft?.request || item?.request;
     const params = request?.params || [];
     const bodyMode = request?.body?.mode;
     const hasEnabledParams = params.some((p) => p.enabled);
@@ -1245,14 +1264,16 @@ export const getDefaultRequestPaneTab = (item) => {
     return 'params';
   }
 
-  if (item.type === 'graphql-request') {
+  if (type === 'graphql-request') {
     return 'query';
   }
 
-  if (['ws-request', 'grpc-request'].includes(item.type)) {
+  if (['ws-request', 'grpc-request'].includes(type)) {
     return 'body';
   }
 };
+
+export const getDefaultRequestPaneTab = (item, requestPane) => resolveDefaultRequestPaneTab(item.type, item, requestPane);
 
 export const findActiveGlobalEnvironment = ({ globalEnvironments, activeGlobalEnvironmentUid }) => {
   return globalEnvironments?.find((env) => env?.uid === activeGlobalEnvironmentUid);

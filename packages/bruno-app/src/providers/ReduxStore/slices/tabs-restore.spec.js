@@ -67,3 +67,32 @@ describe('restoreTabs', () => {
     expect(next.activeTabUid).toBe('col1');
   });
 });
+
+describe('S6 restore default request pane tab', () => {
+  const collectionWithRequest = {
+    uid: 'col1',
+    format: 'yml',
+    items: [{ uid: 'req1', type: 'http-request', pathname: p('c', 'ping.yml'), request: { params: [], body: { mode: 'none' }, headers: [] } }]
+  };
+  const restoreRequest = (state, snapshotRequest) => reducer(
+    { tabs: [], activeTabUid: null, recentlyClosedTabs: [], defaultRequestPaneTabs: { http: 'headers', graphql: null, grpc: null, ws: null }, ...state },
+    restoreTabs({
+      collection: collectionWithRequest,
+      tabs: [{ type: 'http-request', accessor: 'pathname', pathname: p('c', 'ping.yml'), permanent: true, ...snapshotRequest }],
+      activeTab: null
+    })
+  );
+
+  it('S6/AC-5 restores a request without a saved selection on the preferred pane', () => {
+    const next = restoreRequest({}, {});
+
+    expect(next.tabs[0].requestPaneTab).toBe('headers');
+  });
+
+  it('S6/AC-5 keeps the saved selection over the preference', () => {
+    const next = restoreRequest({}, { request: { tab: 'script' } });
+
+    expect(next.tabs[0].requestPaneTab).toBe('script');
+  });
+});
+
