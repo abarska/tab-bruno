@@ -37,7 +37,7 @@ taskMiddleware.startListening({
           collectionUid: collection.uid,
           type: item.type,
           pathname: item.pathname,
-          requestPaneTab: task?.requestPaneTab || getDefaultRequestPaneTab(item),
+          requestPaneTab: task?.requestPaneTab || getDefaultRequestPaneTab(item, state.app.preferences?.requestPane),
           preview: task?.preview ?? true,
           ...(item.isTransient ? { isTransient: true } : {})
         })
@@ -70,7 +70,7 @@ taskMiddleware.startListening({
           collectionUid: collection.uid,
           type: item.type,
           pathname: item.pathname,
-          requestPaneTab: task?.requestPaneTab || getDefaultRequestPaneTab(item),
+          requestPaneTab: task?.requestPaneTab || getDefaultRequestPaneTab(item, state.app.preferences?.requestPane),
           preview: task?.preview ?? true,
           ...(item.isTransient ? { isTransient: true } : {})
         })

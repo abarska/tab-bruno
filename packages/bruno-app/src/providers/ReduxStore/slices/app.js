@@ -3,7 +3,7 @@ import { DEFAULT_MAX_PREVIEW_SIZE_MB } from '@usebruno/common';
 import filter from 'lodash/filter';
 import brunoClipboard from 'utils/bruno-clipboard';
 import { normalizePath } from 'utils/common/path';
-import { addTab, focusTab } from './tabs';
+import { addTab, focusTab, setDefaultRequestPaneTabs } from './tabs';
 import { closeAiSidebar, dockAiChat, openAiSidebar } from './chat';
 import { clearPersistedScope } from 'hooks/usePersistedState/PersistedScopeProvider';
 import {
@@ -421,6 +421,7 @@ export const savePreferences = (preferences) => (dispatch, getState) => {
   const { ipcRenderer } = window;
   return ipcRenderer
     .invoke('renderer:save-preferences', preferences)
+    .then(() => dispatch(setDefaultRequestPaneTabs(preferences.requestPane)))
     .catch((err) => {
       if (getState().app.preferences === preferences) {
         dispatch(updatePreferences(previous));

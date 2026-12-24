@@ -268,7 +268,7 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
         dispatch(addTab({
           uid: result.item.uid,
           collectionUid: result.collectionUid,
-          requestPaneTab: getDefaultRequestPaneTab(result.item),
+          requestPaneTab: getDefaultRequestPaneTab(result.item, store.getState().app.preferences?.requestPane),
           type: result.item.type,
           pathname: result.item.pathname
         }));

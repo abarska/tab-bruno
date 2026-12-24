@@ -112,6 +112,7 @@ const CollectionItemRow = ({
   const activeWorkspace = workspaces?.find((w) => w.uid === activeWorkspaceUid);
   const collectionSortOrder = useSelector((state) => state.collections.collectionSortOrder);
   const dispatch = useDispatch();
+  const requestPane = useSelector((state) => state.app.preferences?.requestPane);
 
   const multiDragItems = isMultiSelected ? multiDragItemsForSelection : null;
   const isRedirectedToCollectionDrag = isMultiSelected && multiDragCollections?.length > 0;
@@ -344,7 +345,7 @@ const CollectionItemRow = ({
         addTab({
           uid: item.uid,
           collectionUid: collectionUid,
-          ...(isRequest ? { requestPaneTab: getDefaultRequestPaneTab(item) } : {}),
+          ...(isRequest ? { requestPaneTab: getDefaultRequestPaneTab(item, requestPane) } : {}),
           type: item.type,
           pathname: item.pathname,
           name: item.name

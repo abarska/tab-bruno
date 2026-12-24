@@ -21,7 +21,8 @@ import {
   getVariableNamesWithScope,
   getWorkspaceCollections,
   getTreePathFromCollectionToItem,
-  getCloneDisplayName
+  getCloneDisplayName,
+  resolveDefaultRequestPaneTab
 } from './index';
 import * as platformUtils from 'utils/common/platform';
 
@@ -1272,5 +1273,39 @@ describe('getCloneDisplayName', () => {
     const nested = collectionWithRootCopy.items[2].items[0];
 
     expect(getCloneDisplayName(collectionWithRootCopy, nested)).toBe('profile copy 2');
+  });
+});
+
+describe('resolveDefaultRequestPaneTab', () => {
+  it('S6/AC-1 keeps the existing rules when the preference is Automatic', () => {
+    const requestPane = { http: null, graphql: null, grpc: null, ws: null };
+
+    expect(resolveDefaultRequestPaneTab('http-request', { request: { params: [], body: { mode: 'json' } } }, requestPane)).toBe('body');
+    expect(resolveDefaultRequestPaneTab('http-request', { request: { params: [{ enabled: true }] } }, requestPane)).toBe('params');
+    expect(resolveDefaultRequestPaneTab('graphql-request', null, requestPane)).toBe('query');
+    expect(resolveDefaultRequestPaneTab('grpc-request', null, requestPane)).toBe('body');
+    expect(resolveDefaultRequestPaneTab('ws-request', null, requestPane)).toBe('body');
+  });
+
+  it('S6/AC-2 uses the preference for its own request type', () => {
+    const requestPane = { http: 'headers', graphql: 'vars', grpc: 'auth', ws: 'settings' };
+
+    expect(resolveDefaultRequestPaneTab('http-request', { request: { params: [{ enabled: true }] } }, requestPane)).toBe('headers');
+    expect(resolveDefaultRequestPaneTab('graphql-request', null, requestPane)).toBe('vars');
+    expect(resolveDefaultRequestPaneTab('grpc-request', null, requestPane)).toBe('auth');
+    expect(resolveDefaultRequestPaneTab('ws-request', null, requestPane)).toBe('settings');
+  });
+
+  it('S6/AC-7 ignores a stored tab that does not exist for the request type', () => {
+    const requestPane = { http: 'query', graphql: 'nope', grpc: 'nope', ws: 'settings' };
+
+    expect(resolveDefaultRequestPaneTab('http-request', { request: { params: [{ enabled: true }] } }, requestPane)).toBe('params');
+    expect(resolveDefaultRequestPaneTab('graphql-request', null, requestPane)).toBe('query');
+    expect(resolveDefaultRequestPaneTab('grpc-request', null, requestPane)).toBe('body');
+  });
+
+  it('S6/AC-7 falls back to the original rules when no preference is given', () => {
+    expect(resolveDefaultRequestPaneTab('graphql-request', null, undefined)).toBe('query');
+    expect(resolveDefaultRequestPaneTab('http-request', null, undefined)).toBe('params');
   });
 });

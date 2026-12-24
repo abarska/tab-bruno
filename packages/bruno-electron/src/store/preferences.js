@@ -13,6 +13,20 @@ const { toPathKey } = require('../utils/path-keys');
 
 const MAX_SEARCH_FOLDERS = 200;
 
+const REQUEST_PANE_TABS = {
+  http: ['params', 'body', 'headers', 'auth', 'vars', 'script', 'assert', 'tests', 'docs', 'settings'],
+  graphql: ['query', 'headers', 'auth', 'vars', 'script', 'assert', 'tests', 'docs', 'settings'],
+  grpc: ['body', 'headers', 'auth', 'script', 'docs'],
+  ws: ['body', 'headers', 'auth', 'settings', 'docs']
+};
+
+const normalizeRequestPane = (requestPane) => {
+  const stored = isPlainObject(requestPane) ? requestPane : {};
+  return Object.fromEntries(
+    Object.entries(REQUEST_PANE_TABS).map(([type, tabs]) => [type, tabs.includes(stored[type]) ? stored[type] : null])
+  );
+};
+
 const defaultPreferences = {
   request: {
     sslVerification: true,
@@ -116,6 +130,12 @@ const defaultPreferences = {
   },
   response: {
     maxPreviewSizeMB: DEFAULT_MAX_PREVIEW_SIZE_MB
+  },
+  requestPane: {
+    http: null,
+    graphql: null,
+    grpc: null,
+    ws: null
   }
 };
 
@@ -253,6 +273,12 @@ const preferencesSchema = Yup.object().shape({
       customRedactedHeaders: Yup.array().of(Yup.string().max(200)).max(200),
       customRedactedVariables: Yup.array().of(Yup.string().max(200)).max(200)
     }).optional()
+  }).optional(),
+  requestPane: Yup.object({
+    http: Yup.string().nullable(),
+    graphql: Yup.string().nullable(),
+    grpc: Yup.string().nullable(),
+    ws: Yup.string().nullable()
   }).optional()
 });
 
@@ -427,6 +453,7 @@ class PreferencesStore {
     merged.response.maxPreviewSizeMB = Number.isFinite(maxPreviewSizeMB) && maxPreviewSizeMB > 0
       ? Math.min(maxPreviewSizeMB, MAX_PREVIEW_SIZE_LIMIT_MB)
       : DEFAULT_MAX_PREVIEW_SIZE_MB;
+    merged.requestPane = normalizeRequestPane(merged.requestPane);
     return cleanSearchSettings(merged);
   }
 
@@ -452,7 +479,7 @@ const getPreferences = () => {
 const savePreferences = async (newPreferences) => {
   return new Promise((resolve, reject) => {
     preferencesSchema
-      .validate(newPreferences, { abortEarly: true })
+      .validate({ ...newPreferences, requestPane: normalizeRequestPane(newPreferences.requestPane) }, { abortEarly: true })
       .then((validatedPreferences) => {
         preferencesStore.savePreferences(validatedPreferences);
         resolve();

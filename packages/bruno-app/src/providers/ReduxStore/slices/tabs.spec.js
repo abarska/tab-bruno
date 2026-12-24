@@ -1,4 +1,4 @@
-import reducer, { addTab, restoreTabs, closeTabs, setSidebarRevealRequest, setExampleEditMode, clearExampleEditModesForItems } from 'providers/ReduxStore/slices/tabs';
+import reducer, { addTab, restoreTabs, closeTabs, setSidebarRevealRequest, setExampleEditMode, clearExampleEditModesForItems, setDefaultRequestPaneTabs } from 'providers/ReduxStore/slices/tabs';
 import { getApiSpecTabUid } from 'utils/api-specs';
 
 const COLLECTION_UID = 'col-1';
@@ -215,5 +215,58 @@ describe('closeTabs fallback', () => {
 
     expect(reducer(base(tabs, 'req-2'), closeTabs({ tabUids: ['req-2'] })).activeTabUid).toBe('req-1');
     expect(reducer(base(tabs, 'req-2'), closeTabs({ tabUids: ['req-1', 'req-2'] })).activeTabUid).toBe('scratch-overview');
+  });
+});
+
+describe('S6 default request pane tab', () => {
+  const emptyState = () => reducer(undefined, { type: '@@init' });
+  const requestTab = (state, uid, type = 'http-request', extra = {}) => reducer(state, addTab({
+    uid,
+    collectionUid: COLLECTION_UID,
+    type,
+    pathname: `/workspace/collections/demo/${uid}.bru`,
+    ...extra
+  }));
+  const openTab = (state, uid) => state.tabs.find((tab) => tab.uid === uid);
+
+  it('S6/AC-1 opens new request tabs on the existing default when no preference is set', () => {
+    const next = requestTab(emptyState(), 'req-1', 'graphql-request');
+
+    expect(openTab(next, 'req-1').requestPaneTab).toBe('query');
+  });
+
+  it('S6/AC-2 opens a new request tab on the preferred pane for its type', () => {
+    let state = reducer(emptyState(), setDefaultRequestPaneTabs({ http: 'auth', graphql: null, grpc: null, ws: 'settings' }));
+    state = requestTab(state, 'req-1', 'http-request', { preview: false });
+    state = requestTab(state, 'req-2', 'ws-request', { preview: false });
+
+    expect(openTab(state, 'req-1').requestPaneTab).toBe('auth');
+    expect(openTab(state, 'req-2').requestPaneTab).toBe('settings');
+  });
+
+  it('S6/AC-3 applies the preference to a preview tab that replaces the previous preview', () => {
+    let state = reducer(emptyState(), setDefaultRequestPaneTabs({ http: 'headers', graphql: null, grpc: null, ws: null }));
+    state = requestTab(state, 'req-1', 'http-request', { preview: true });
+    state = requestTab(state, 'req-2', 'http-request', { preview: true });
+
+    expect(state.tabs).toHaveLength(1);
+    expect(openTab(state, 'req-2').requestPaneTab).toBe('headers');
+  });
+
+  it('S6/AC-3 keeps an explicitly requested pane over the preference', () => {
+    let state = reducer(emptyState(), setDefaultRequestPaneTabs({ http: 'headers', graphql: null, grpc: null, ws: null }));
+    state = requestTab(state, 'req-1', 'http-request', { requestPaneTab: 'script' });
+
+    expect(openTab(state, 'req-1').requestPaneTab).toBe('script');
+  });
+
+  it('S6/AC-4 leaves open tabs unchanged when the preference changes', () => {
+    let state = requestTab(emptyState(), 'req-1', 'http-request', { preview: false });
+    const before = openTab(state, 'req-1').requestPaneTab;
+
+    state = reducer(state, setDefaultRequestPaneTabs({ http: 'tests', graphql: null, grpc: null, ws: null }));
+
+    expect(openTab(state, 'req-1').requestPaneTab).toBe(before);
+    expect(state.defaultRequestPaneTabs.http).toBe('tests');
   });
 });

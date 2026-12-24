@@ -570,7 +570,8 @@ export const hydrateSnapshotForOpenedCollection = (collectionPathname) => {
         collection.pathname,
         collection,
         null,
-        activeWorkspacePathname
+        activeWorkspacePathname,
+        getState().tabs.defaultRequestPaneTabs
       );
       if (activeTab && !isDisabledMockServerTab(getState(), activeTab)) {
         dispatch(addTab(activeTab));
@@ -795,7 +796,8 @@ export const switchWorkspace = (workspaceUid) => {
           activeCollection.pathname,
           activeCollection,
           snapshotLookups,
-          workspace.pathname || null
+          workspace.pathname || null,
+          getState().tabs.defaultRequestPaneTabs
         );
 
         if (activeTab && !isDisabledMockServerTab(getState(), activeTab)) {

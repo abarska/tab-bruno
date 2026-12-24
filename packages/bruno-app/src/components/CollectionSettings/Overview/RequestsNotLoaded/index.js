@@ -22,6 +22,7 @@ const toRelativePathname = (pathname, collectionPathname) => {
 
 const RequestsNotLoaded = ({ collection }) => {
   const dispatch = useDispatch();
+  const requestPane = useSelector((state) => state.app.preferences?.requestPane);
   const tabs = useSelector((state) => state.tabs.tabs);
 
   const itemsFailedLoading = useMemo(() => {
@@ -54,7 +55,7 @@ const RequestsNotLoaded = ({ collection }) => {
         addTab({
           uid: item.uid,
           collectionUid: collection.uid,
-          requestPaneTab: getDefaultRequestPaneTab(item)
+          requestPaneTab: getDefaultRequestPaneTab(item, requestPane)
         })
       );
       return;
