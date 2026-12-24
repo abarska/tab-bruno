@@ -10,11 +10,11 @@
 - [x] 3.1 Add `defaultRequestPaneTabs` to the tabs initial state and a `setDefaultRequestPaneTabs` reducer - paths: packages/bruno-app/src/providers/ReduxStore/slices/tabs.js - covers: S6/AC-2, S6/AC-3
 - [x] 3.2 addTab: when no requestPaneTab is passed, use resolveDefaultRequestPaneTab for new tabs and preview replacement; explicit argument wins - paths: packages/bruno-app/src/providers/ReduxStore/slices/tabs.js - covers: S6/AC-2, S6/AC-5
 - [x] 3.3 Unit tests in tabs.spec.js: addTab with and without requestPaneTab, preview replacement, explicit navigation wins, and setDefaultRequestPaneTabs leaves open tabs unchanged - paths: packages/bruno-app/src/providers/ReduxStore/slices/tabs.spec.js - covers: S6/AC-2, S6/AC-4, S6/AC-5
-- [x] 3.4 restoreTabs: use the preference only for a restored tab without saved requestPaneTab; replace getDefaultRequestPaneTabForType with the shared rule - paths: packages/bruno-app/src/utils/snapshot/index.js, packages/bruno-app/src/providers/ReduxStore/slices/tabs.js - covers: S6/AC-1, S6/AC-6
+- [x] 3.4 restoreTabs: use the preference only for a restored tab without saved requestPaneTab; the restore path (getRestoredRequestPaneTab) uses the shared rule resolveDefaultRequestPaneTab - paths: packages/bruno-app/src/utils/snapshot/index.js, packages/bruno-app/src/providers/ReduxStore/slices/tabs.js - covers: S6/AC-1, S6/AC-6
 - [x] 3.5 Unit tests in tabs-restore.spec.js: restore without saved selection uses the preference; a saved selection is kept - paths: packages/bruno-app/src/providers/ReduxStore/slices/tabs-restore.spec.js - covers: S6/AC-6, S6/AC-4
 
 ## 4. tab-bruno: preference reaches the tabs state and the openers (track: main)
-- [x] 4.1 Dispatch setDefaultRequestPaneTabs from setPreferences and from savePreferences after success, with the normalised values - paths: packages/bruno-app/src/providers/ReduxStore/slices/app.js - covers: S6/AC-2, S6/AC-6
+- [x] 4.1 Dispatch setDefaultRequestPaneTabs from the main:load-preferences listener and from savePreferences after success, with the normalised values - paths: packages/bruno-app/src/providers/App/useIpcEvents.js, packages/bruno-app/src/providers/ReduxStore/slices/app.js - covers: S6/AC-2, S6/AC-6
 - [x] 4.2 Pass the preference to getDefaultRequestPaneTab in the sidebar new request, the collection row, the requests-not-loaded view, the OpenAPI sync hook, global search and the tasks middleware - paths: packages/bruno-app/src/components/Sidebar/NewRequest/index.js, packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/CollectionItemRow/index.jsx, packages/bruno-app/src/components/CollectionSettings/Overview/RequestsNotLoaded/index.js, packages/bruno-app/src/components/OpenAPISyncTab/hooks/useOpenAPISync.js, packages/bruno-app/src/components/GlobalSearchModal/index.js, packages/bruno-app/src/providers/ReduxStore/middlewares/tasks/middleware.js - covers: S6/AC-2, S6/AC-5
 
 ## 5. tab-bruno: Preferences screen (track: main)
@@ -22,4 +22,4 @@
 - [x] 5.2 Unit test for the four selectors: each lists only its own tabs plus Automatic and writes its own key - paths: packages/bruno-app/src/components/Preferences/General/index.spec.js - covers: S6/AC-3
 
 ## 6. tab-bruno: documentation (track: main)
-- [x] 6.1 User documentation of the Default request tab setting on the Preferences page, and the changelog entry - paths: packages/bruno-docs/ (the Preferences page), CHANGELOG.md - covers: S6/AC-2
+- [x] 6.1 User documentation of the Default request tab setting on the Preferences page, and the changelog entry - paths: docs/preferences-default-request-tab.md (new), CHANGELOG.md (new) - covers: S6/AC-2
